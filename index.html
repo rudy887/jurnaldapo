@@ -14,7 +14,6 @@
     />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script>
       tailwind.config = {
         theme: { extend: { colors: { primary: "#165DFF" } } },
@@ -129,36 +128,6 @@
         border-color: #bbf7d0;
         background-color: #f0fdf4;
       }
-      .btn-edit {
-        color: #2563eb;
-        border-color: #bfdbfe;
-        background-color: #eff6ff;
-      }
-      .btn-hapus {
-        color: #dc2626;
-        border-color: #fecaca;
-        background-color: #fef2f2;
-      }
-      .pegangan-drag {
-        color: #6b7280;
-        cursor: grab;
-        font-size: 1.1rem;
-        padding: 4px 8px;
-      }
-      .pegangan-drag:active {
-        cursor: grabbing;
-      }
-      .baris-drag {
-        transition: all 0.2s ease;
-      }
-      .baris-drag.sortable-ghost {
-        opacity: 0.6;
-        background-color: #e0f2fe;
-      }
-      .baris-drag.sortable-chosen {
-        background-color: #f0f9ff;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      }
       .btn-export {
         background-color: #10b981;
         color: white;
@@ -224,7 +193,7 @@
         color: #6b7280;
       }
 
-      /* ✅ Gaya untuk Animasi Loading Spin */
+      /* Animasi Loading Spin */
       .loading-overlay {
         position: fixed;
         inset: 0;
@@ -263,7 +232,7 @@
         }
       }
 
-      /* ✅ Gaya untuk Notifikasi Keren */
+      /* Notifikasi */
       .notifikasi {
         position: fixed;
         top: 20px;
@@ -308,12 +277,6 @@
         h1 {
           font-size: 1.3rem;
         }
-        .modal-content {
-          padding: 1rem;
-        }
-        .grid-cols-2 {
-          grid-template-columns: 1fr;
-        }
         .aksi-btn-group {
           gap: 4px;
         }
@@ -334,7 +297,7 @@
     </style>
   </head>
   <body class="bg-gray-50 p-3 md:p-4">
-    <!-- ✅ Elemen Loading & Notifikasi -->
+    <!-- Elemen Loading & Notifikasi -->
     <div id="loadingOverlay" class="loading-overlay">
       <div class="loading-box">
         <div class="spin"></div>
@@ -352,41 +315,32 @@
       </h1>
 
       <div
-        class="flex flex-wrap items-center justify-between gap-3 mb-3 md:mb-4"
+        class="flex flex-wrap items-center justify-end gap-2 md:gap-3 mb-3 md:mb-4"
       >
-        <button
-          onclick="bukaForm()"
-          class="bg-primary text-white px-3 py-2 md:px-4 md:py-2 rounded w-full md:w-auto"
+        <select
+          id="filterUrgensi"
+          onchange="terapkanFilter()"
+          class="border p-2 rounded min-w-[140px]"
         >
-          <i class="fa fa-plus"></i> Tambah Record
-        </button>
-
-        <div class="flex flex-wrap gap-2 md:gap-3">
-          <select
-            id="filterUrgensi"
-            onchange="terapkanFilter()"
-            class="border p-2 rounded min-w-[140px]"
-          >
-            <option value="">Semua Urgensi</option>
-            <option>Prioritas</option>
-            <option>Biasa</option>
-            <option>Berkala</option>
-            <option>Bulanan</option>
-            <option>Tahunan</option>
-          </select>
-          <select
-            id="filterStatus"
-            onchange="terapkanFilter()"
-            class="border p-2 rounded min-w-[140px]"
-          >
-            <option value="">Semua Status</option>
-            <option>Belum Dimulai</option>
-            <option>Sedang Dikerjakan</option>
-            <option>Tertunda</option>
-            <option>Selesai</option>
-            <option>Belum Lengkap</option>
-          </select>
-        </div>
+          <option value="">Semua Urgensi</option>
+          <option>Prioritas</option>
+          <option>Biasa</option>
+          <option>Berkala</option>
+          <option>Bulanan</option>
+          <option>Tahunan</option>
+        </select>
+        <select
+          id="filterStatus"
+          onchange="terapkanFilter()"
+          class="border p-2 rounded min-w-[140px]"
+        >
+          <option value="">Semua Status</option>
+          <option>Belum Dimulai</option>
+          <option>Sedang Dikerjakan</option>
+          <option>Tertunda</option>
+          <option>Selesai</option>
+          <option>Belum Lengkap</option>
+        </select>
       </div>
 
       <!-- Tabel -->
@@ -394,7 +348,6 @@
         <table>
           <thead class="bg-gray-100">
             <tr>
-              <th class="text-left w-10">Urut</th>
               <th class="text-left" onclick="urutkanData('tanggalCatat')">
                 Tanggal
                 <i id="icon_tanggalCatat" class="ikon-urut fa fa-sort-desc"></i>
@@ -414,7 +367,7 @@
                 Batas Waktu
                 <i id="icon_batasWaktu" class="ikon-urut fa fa-sort"></i>
               </th>
-              <th class="text-left">Aksi</th>
+              <th class="text-left cursor-default hover:bg-gray-100">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelData"></tbody>
@@ -433,132 +386,6 @@
         >
           <i class="fa fa-table"></i> Datasheet
         </a>
-      </div>
-
-      <!-- Modal Tambah/Edit -->
-      <div
-        id="modalForm"
-        class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-3 z-20"
-      >
-        <div
-          class="bg-white rounded-lg p-4 md:p-6 w-full max-w-xl modal-content max-h-[95vh] overflow-y-auto"
-        >
-          <h3
-            id="judulForm"
-            class="text-lg md:text-xl font-semibold mb-3 md:mb-4"
-          >
-            Tambah Record
-          </h3>
-          <input type="hidden" id="idData" value="" />
-
-          <div class="grid grid-cols-2 gap-3 mb-3">
-            <div>
-              <label class="block text-sm mb-1">Tanggal Catat</label>
-              <input
-                type="date"
-                id="tanggal"
-                required
-                class="w-full border p-2 rounded"
-              />
-            </div>
-            <div>
-              <label class="block text-sm mb-1">Batas Waktu</label>
-              <input
-                type="date"
-                id="batas"
-                required
-                class="w-full border p-2 rounded"
-              />
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="block text-sm mb-1">Jenis Pekerjaan</label>
-            <select
-              id="jenisSelect"
-              required
-              onchange="cekJenisLainnya()"
-              class="w-full border p-2 rounded"
-            >
-              <option value="">Pilih Jenis</option>
-              <option value="Dapodik">Dapodik</option>
-              <option value="Verval PD">Verval PD</option>
-              <option value="Verval PTK">Verval PTK</option>
-              <option value="Sinkron Dapodik">Sinkron Dapodik</option>
-              <option value="Tarik Data">Tarik Data</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-
-          <div id="inputLainnya" class="mb-3 hidden">
-            <label class="block text-sm mb-1">Sebutkan Jenis Pekerjaan</label>
-            <input
-              type="text"
-              id="jenisLainnya"
-              placeholder="Contoh: Pelaporan, Administrasi, dll"
-              class="w-full border p-2 rounded"
-            />
-          </div>
-
-          <div class="mb-3">
-            <label class="block text-sm mb-1">Detail Pekerjaan</label>
-            <textarea
-              id="detail"
-              required
-              class="w-full border p-2 rounded"
-              rows="2"
-            ></textarea>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 mb-3">
-            <div>
-              <label class="block text-sm mb-1">Urgensi</label>
-              <select id="urgensi" required class="w-full border p-2 rounded">
-                <option value="">Pilih</option>
-                <option>Prioritas</option>
-                <option>Biasa</option>
-                <option>Berkala</option>
-                <option>Bulanan</option>
-                <option>Tahunan</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-sm mb-1">Status Proses</label>
-              <select id="status" required class="w-full border p-2 rounded">
-                <option value="">Pilih</option>
-                <option>Belum Dimulai</option>
-                <option>Sedang Dikerjakan</option>
-                <option>Tertunda</option>
-                <option>Selesai</option>
-                <option>Belum Lengkap</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="mb-4">
-            <label class="block text-sm mb-1">Keterangan Pelaporan</label>
-            <textarea
-              id="keterangan"
-              class="w-full border p-2 rounded"
-              rows="2"
-            ></textarea>
-          </div>
-
-          <div class="flex gap-2 flex-col sm:flex-row">
-            <button
-              onclick="prosesSimpan()"
-              class="bg-primary text-white px-4 py-2 rounded w-full sm:w-auto"
-            >
-              Simpan
-            </button>
-            <button
-              onclick="tutupForm()"
-              class="border px-4 py-2 rounded w-full sm:w-auto"
-            >
-              Batal
-            </button>
-          </div>
-        </div>
       </div>
 
       <!-- Modal Detail -->
@@ -597,11 +424,9 @@
       const GS_URL =
         "https://script.google.com/macros/s/AKfycbx98RkIEHdih94R5YzYEFR-VfYF9HHz_1l5P8tmiJcfpAADbeFTZWaOT28rS07ncFr6/exec";
       let semuaData = [];
-      let sortable;
       let kolomUrut = "tanggalCatat";
       let arahUrut = "desc";
 
-      // ✅ Fungsi Tampil/Sembunyi Loading
       function tampilLoading() {
         document.getElementById("loadingOverlay").classList.add("aktif");
       }
@@ -609,7 +434,6 @@
         document.getElementById("loadingOverlay").classList.remove("aktif");
       }
 
-      // ✅ Fungsi Tampil Notifikasi
       function tampilNotifikasi(teks, jenis = "info") {
         const kotak = document.getElementById("notifikasiBox");
         kotak.className = `notifikasi ${jenis} muncul`;
@@ -620,7 +444,6 @@
 
         kotak.innerHTML = `<i class="fa ${ikon}"></i> <span>${teks}</span>`;
 
-        // Hilang otomatis setelah 3,5 detik
         setTimeout(() => {
           kotak.classList.remove("muncul");
         }, 3500);
@@ -649,7 +472,7 @@
       }
 
       function panggilAPI(aksi, data = {}, callback) {
-        tampilLoading(); // Tampilkan spin saat mulai proses
+        tampilLoading();
         const params = new URLSearchParams({
           aksi,
           ...data,
@@ -660,89 +483,13 @@
         document.body.appendChild(script);
         script.onload = () => {
           document.body.removeChild(script);
-          sembunyiLoading(); // Sembunyikan spin setelah selesai
+          sembunyiLoading();
         };
         script.onerror = () => {
           sembunyiLoading();
           tampilNotifikasi("Gagal terhubung ke server!", "gagal");
         };
         window.prosesHasilAPI = callback;
-      }
-
-      function cekJenisLainnya() {
-        const nilai = document.getElementById("jenisSelect").value;
-        const inputLainnya = document.getElementById("inputLainnya");
-        const inputTeks = document.getElementById("jenisLainnya");
-
-        if (nilai === "Lainnya") {
-          inputLainnya.classList.remove("hidden");
-          inputTeks.required = true;
-        } else {
-          inputLainnya.classList.add("hidden");
-          inputTeks.required = false;
-          inputTeks.value = "";
-        }
-      }
-
-      function bukaForm() {
-        document.getElementById("idData").value = "";
-        const hariIni = new Date();
-        document.getElementById("tanggal").value = hariIni
-          .toISOString()
-          .split("T")[0];
-        document.getElementById("batas").value = "";
-
-        document.getElementById("jenisSelect").value = "";
-        document.getElementById("jenisLainnya").value = "";
-        document.getElementById("inputLainnya").classList.add("hidden");
-        document.getElementById("detail").value = "";
-        document.getElementById("urgensi").value = "";
-        document.getElementById("status").value = "";
-        document.getElementById("keterangan").value = "";
-        document.getElementById("judulForm").textContent = "Tambah Record";
-        document.getElementById("modalForm").classList.remove("hidden");
-        document.body.style.overflow = "hidden";
-      }
-
-      function bukaEdit(item) {
-        document.getElementById("idData").value = item.id;
-        document.getElementById("tanggal").value = perbaikiTanggal(
-          item.tanggalCatat,
-        );
-        document.getElementById("batas").value = perbaikiTanggal(
-          item.batasWaktu,
-        );
-
-        const jenis = item.jenisPekerjaan;
-        const select = document.getElementById("jenisSelect");
-        const inputLainnya = document.getElementById("inputLainnya");
-        const teksLainnya = document.getElementById("jenisLainnya");
-
-        if (
-          [
-            "Dapodik",
-            "Verval PD",
-            "Verval PTK",
-            "Sinkron Dapodik",
-            "Tarik Data",
-          ].includes(jenis)
-        ) {
-          select.value = jenis;
-          inputLainnya.classList.add("hidden");
-          teksLainnya.value = "";
-        } else {
-          select.value = "Lainnya";
-          inputLainnya.classList.remove("hidden");
-          teksLainnya.value = jenis;
-        }
-
-        document.getElementById("detail").value = item.detailPekerjaan;
-        document.getElementById("urgensi").value = item.urgensi;
-        document.getElementById("status").value = item.statusProses;
-        document.getElementById("keterangan").value = item.keterangan;
-        document.getElementById("judulForm").textContent = "Edit Pekerjaan";
-        document.getElementById("modalForm").classList.remove("hidden");
-        document.body.style.overflow = "hidden";
       }
 
       function bukaDetail(item) {
@@ -796,58 +543,9 @@
         document.body.style.overflow = "hidden";
       }
 
-      function tutupForm() {
-        document.getElementById("modalForm").classList.add("hidden");
-        document.body.style.overflow = "auto";
-      }
-
       function tutupDetail() {
         document.getElementById("modalDetail").classList.add("hidden");
         document.body.style.overflow = "auto";
-      }
-
-      function prosesSimpan() {
-        let jenisAkhir = document.getElementById("jenisSelect").value;
-        if (jenisAkhir === "Lainnya") {
-          jenisAkhir = document.getElementById("jenisLainnya").value.trim();
-          if (!jenisAkhir) {
-            tampilNotifikasi("Silakan sebutkan jenis pekerjaan!", "gagal");
-            return;
-          }
-        }
-
-        const id = document.getElementById("idData").value;
-        const data = {
-          tanggal: document.getElementById("tanggal").value,
-          jenis: jenisAkhir,
-          detail: document.getElementById("detail").value,
-          urgensi: document.getElementById("urgensi").value,
-          status: document.getElementById("status").value,
-          batas: document.getElementById("batas").value,
-          keterangan: document.getElementById("keterangan").value,
-        };
-
-        if (id) {
-          panggilAPI("perbarui", { id: id, ...data }, (res) => {
-            if (res.sukses) {
-              tutupForm();
-              muatData();
-              tampilNotifikasi(res.pesan, "sukses");
-            } else {
-              tampilNotifikasi(res.pesan, "gagal");
-            }
-          });
-        } else {
-          panggilAPI("simpan", data, (res) => {
-            if (res.sukses) {
-              tutupForm();
-              muatData();
-              tampilNotifikasi(res.pesan, "sukses");
-            } else {
-              tampilNotifikasi(res.pesan, "gagal");
-            }
-          });
-        }
       }
 
       function muatData() {
@@ -914,7 +612,7 @@
       function tampilkanData(data) {
         if (!data || data.length === 0) {
           document.getElementById("tabelData").innerHTML =
-            `<tr><td colspan="7" class="p-4 text-center text-gray-500">Belum ada data pekerjaan</td></tr>`;
+            `<tr><td colspan="6" class="p-4 text-center text-gray-500">Belum ada data pekerjaan</td></tr>`;
           return;
         }
 
@@ -931,10 +629,7 @@
               : "";
 
           html += `
-          <tr class="border-t hover:bg-gray-50 baris-drag" data-id="${item.id}">
-            <td class="pegangan-drag text-center">
-              <i class="fa fa-bars"></i>
-            </td>
+          <tr class="border-t hover:bg-gray-50">
             <td>${tglTampil}</td>
             <td class="kolom-pekerjaan">
               <div class="font-medium">${item.jenisPekerjaan}</div>
@@ -948,74 +643,12 @@
                 <button onclick='bukaDetail(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="aksi-btn btn-detail" title="Lihat Detail">
                   <i class="fa fa-eye"></i>
                 </button>
-                <button onclick='bukaEdit(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="aksi-btn btn-edit" title="Edit">
-                  <i class="fa fa-pencil"></i>
-                </button>
-                <button onclick="hapusData(${item.id})" class="aksi-btn btn-hapus" title="Hapus">
-                  <i class="fa fa-trash"></i>
-                </button>
               </div>
             </td>
           </tr>
         `;
         });
         document.getElementById("tabelData").innerHTML = html;
-        aktifkanDragDrop();
-      }
-
-      function aktifkanDragDrop() {
-        if (sortable) sortable.destroy();
-
-        sortable = new Sortable(document.getElementById("tabelData"), {
-          animation: 200,
-          handle: ".pegangan-drag",
-          ghostClass: "sortable-ghost",
-          chosenClass: "sortable-chosen",
-          onEnd: function (evt) {
-            const idAsal = Number(evt.item.dataset.id);
-            const posisiLama = evt.oldIndex;
-            const posisiBaru = evt.newIndex;
-
-            if (posisiLama === posisiBaru) return;
-
-            const arah = posisiBaru < posisiLama ? "atas" : "bawah";
-            const jumlahLangkah = Math.abs(posisiBaru - posisiLama);
-
-            pindahkanBarisBertahap(idAsal, arah, jumlahLangkah);
-          },
-        });
-      }
-
-      function pindahkanBarisBertahap(id, arah, langkah) {
-        if (langkah <= 0) {
-          tampilNotifikasi("✅ Urutan berhasil diperbarui!", "sukses");
-          muatData();
-          return;
-        }
-
-        panggilAPI("geser", { id: id, arah: arah }, (res) => {
-          if (!res.sukses) {
-            tampilNotifikasi(res.pesan, "gagal");
-            muatData();
-            return;
-          }
-          setTimeout(() => {
-            pindahkanBarisBertahap(id, arah, langkah - 1);
-          }, 150);
-        });
-      }
-
-      function hapusData(id) {
-        if (confirm("Yakin ingin menghapus data ini?")) {
-          panggilAPI("hapus", { id: id }, (res) => {
-            if (res.sukses) {
-              tampilNotifikasi(res.pesan, "sukses");
-              muatData();
-            } else {
-              tampilNotifikasi(res.pesan, "gagal");
-            }
-          });
-        }
       }
 
       function exportKePDF() {
