@@ -23,6 +23,9 @@
       rel="stylesheet"
     />
 
+    <!-- Chart.js untuk Diagram Lingkaran -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <!-- jsPDF, AutoTable & SortableJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
@@ -131,6 +134,90 @@
         justify-content: center;
         font-size: 1.2rem;
         flex-shrink: 0;
+      }
+
+      /* Utilitas ringkas */
+      .min-w-0 {
+        min-width: 0;
+      }
+
+      /* Kartu Diagram Lingkaran */
+      .chart-card {
+        border: 1px solid var(--border-soft);
+        border-radius: 1.25rem;
+        box-shadow: 0 6px 24px -10px rgba(15, 23, 42, 0.06);
+        background: #ffffff;
+        height: 100%;
+      }
+
+      .chart-canvas-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 220px;
+        height: 220px;
+        margin: 0 auto;
+      }
+
+      .chart-empty {
+        height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: var(--text-muted);
+        background-color: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 1rem;
+        padding: 1rem;
+        font-size: 0.85rem;
+      }
+
+      .chart-legend-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+
+      .chart-legend-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.55rem 0.75rem;
+        border-radius: 0.75rem;
+        background-color: #f8fafc;
+        border: 1px solid var(--border-soft);
+        font-size: 0.85rem;
+        transition: all 0.15s ease;
+      }
+
+      .chart-legend-item.clickable {
+        cursor: pointer;
+      }
+
+      .chart-legend-item.clickable:hover {
+        background-color: #eff6ff;
+        border-color: #bfdbfe;
+        transform: translateX(2px);
+      }
+
+      .chart-legend-item.active {
+        background-color: #dbeafe;
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+      }
+
+      .chart-legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .chart-note {
+        font-size: 0.775rem;
+        line-height: 1.45;
       }
 
       /* Kartu Utama & Tabel */
@@ -445,6 +532,10 @@
           height: 32px;
           font-size: 0.85rem;
         }
+        .chart-canvas-wrap,
+        .chart-empty {
+          height: 200px;
+        }
       }
     </style>
   </head>
@@ -611,6 +702,111 @@
                   id="statLewatTenggat"
                 ></span>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bagian Diagram Lingkaran Progres -->
+      <section class="row g-3 mb-4" aria-label="Diagram Progres Pekerjaan">
+        <!-- Diagram 1: Selesai, Sedang Dikerjakan, Belum Selesai -->
+        <div class="col-12 col-lg-6">
+          <div class="chart-card p-3 p-md-4 d-flex flex-column">
+            <div
+              class="d-flex justify-content-between align-items-start gap-2 mb-3"
+            >
+              <div>
+                <h2 class="h6 fw-bold text-dark mb-1">
+                  <i class="bi bi-pie-chart-fill text-primary me-1"></i>
+                  Progres Pekerjaan Utama
+                </h2>
+                <p class="text-muted small mb-0">
+                  Perbandingan selesai, sedang dikerjakan, dan sisa belum
+                  selesai.
+                </p>
+              </div>
+              <span
+                class="badge rounded-pill bg-primary-subtle text-primary fw-semibold px-3 py-2 text-nowrap"
+                id="badgeTotalUtama"
+              >
+                Total: 0
+              </span>
+            </div>
+
+            <div class="row g-3 align-items-center my-auto">
+              <div class="col-12 col-sm-5">
+                <div class="chart-canvas-wrap d-none" id="wrapProgresUtama">
+                  <canvas id="canvasProgresUtama"></canvas>
+                </div>
+                <div class="chart-empty" id="emptyProgresUtama">
+                  <div
+                    class="spinner-border spinner-border-sm text-primary mb-2"
+                    role="status"
+                  ></div>
+                  <span>Memuat diagram...</span>
+                </div>
+              </div>
+              <div class="col-12 col-sm-7">
+                <div class="chart-legend-list" id="legendProgresUtama"></div>
+              </div>
+            </div>
+
+            <div
+              class="chart-note mt-3 pt-2 border-top text-muted"
+              id="catatanProgresUtama"
+            >
+              <i class="bi bi-info-circle me-1"></i>
+              "Belum Selesai" pada diagram menghitung sisa di luar Selesai &amp;
+              Sedang Dikerjakan agar total tepat 100%.
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagram 2: Sedang Dikerjakan, Belum Dimulai, Tertunda, Belum Lengkap -->
+        <div class="col-12 col-lg-6">
+          <div class="chart-card p-3 p-md-4 d-flex flex-column">
+            <div
+              class="d-flex justify-content-between align-items-start gap-2 mb-3"
+            >
+              <div>
+                <h2 class="h6 fw-bold text-dark mb-1">
+                  <i class="bi bi-pie-chart text-warning me-1"></i>
+                  Rincian Status Belum Selesai
+                </h2>
+                <p class="text-muted small mb-0">
+                  Distribusi pekerjaan yang sedang berjalan atau belum tuntas.
+                </p>
+              </div>
+              <span
+                class="badge rounded-pill bg-danger-subtle text-danger fw-semibold px-3 py-2 text-nowrap"
+                id="badgeTotalRincian"
+              >
+                Total: 0
+              </span>
+            </div>
+
+            <div class="row g-3 align-items-center my-auto">
+              <div class="col-12 col-sm-5">
+                <div class="chart-canvas-wrap d-none" id="wrapRincianStatus">
+                  <canvas id="canvasRincianStatus"></canvas>
+                </div>
+                <div class="chart-empty" id="emptyRincianStatus">
+                  <div
+                    class="spinner-border spinner-border-sm text-primary mb-2"
+                    role="status"
+                  ></div>
+                  <span>Memuat diagram...</span>
+                </div>
+              </div>
+              <div class="col-12 col-sm-7">
+                <div class="chart-legend-list" id="legendRincianStatus"></div>
+              </div>
+            </div>
+
+            <div class="chart-note mt-3 pt-2 border-top text-muted">
+              <i class="bi bi-hand-index me-1"></i>
+              Klik irisan diagram atau label status untuk memfilter tabel di
+              bawah.
             </div>
           </div>
         </div>
@@ -1084,6 +1280,8 @@
       let apiRequestCounter = 0;
       let activeLoadingCount = 0;
       let sedangMenyimpan = false;
+      let chartProgresUtama = null;
+      let chartRincianStatus = null;
 
       const JENIS_PRESET = [
         "Dapodik",
@@ -1106,6 +1304,48 @@
         "Selesai",
         "Belum Lengkap",
       ];
+
+      // Plugin ringan untuk menampilkan persentase langsung di atas irisan diagram lingkaran
+      const pluginLabelPersenPie = {
+        id: "labelPersenPie",
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const dataset = chart.data.datasets[0];
+          const meta = chart.getDatasetMeta(0);
+          if (!dataset || !meta || !meta.data.length) return;
+
+          const total = dataset.data.reduce((sum, val) => sum + (val || 0), 0);
+          if (!total) return;
+
+          ctx.save();
+          ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffffff";
+
+          meta.data.forEach((arc, index) => {
+            const nilai = dataset.data[index] || 0;
+            const persen = (nilai / total) * 100;
+            if (persen < 6) return;
+
+            const pos =
+              meta.data.length === 1
+                ? { x: arc.x, y: arc.y }
+                : arc.tooltipPosition();
+            const teks =
+              meta.data.length === 1 ? "100%" : `${Math.round(persen)}%`;
+            ctx.fillText(teks, pos.x, pos.y);
+          });
+
+          ctx.restore();
+        },
+      };
+
+      function formatPersen(nilai, total) {
+        if (!total) return "0%";
+        const pct = (nilai / total) * 100;
+        return `${Number.isInteger(pct) ? pct : pct.toFixed(1).replace(".", ",")}%`;
+      }
 
       function normalisasiUrgensi(urgensi) {
         const bersih = String(urgensi ?? "").trim();
@@ -1282,6 +1522,33 @@
           </tr>`;
       }
 
+      function tampilkanErrorDiagram() {
+        if (chartProgresUtama) {
+          chartProgresUtama.destroy();
+          chartProgresUtama = null;
+        }
+        if (chartRincianStatus) {
+          chartRincianStatus.destroy();
+          chartRincianStatus = null;
+        }
+        document.getElementById("badgeTotalUtama").textContent = "Total: 0";
+        document.getElementById("badgeTotalRincian").textContent = "Total: 0";
+        document.getElementById("legendProgresUtama").innerHTML = "";
+        document.getElementById("legendRincianStatus").innerHTML = "";
+
+        [
+          ["wrapProgresUtama", "emptyProgresUtama"],
+          ["wrapRincianStatus", "emptyRincianStatus"],
+        ].forEach(([wrapId, emptyId]) => {
+          document.getElementById(wrapId).classList.add("d-none");
+          const emptyEl = document.getElementById(emptyId);
+          emptyEl.classList.remove("d-none");
+          emptyEl.innerHTML = `
+            <i class="bi bi-wifi-off fs-2 mb-2 text-danger opacity-75"></i>
+            <span class="text-danger">Gagal memuat data diagram.</span>`;
+        });
+      }
+
       function panggilAPI(aksi, data = {}, callback, onError = null) {
         tampilLoading();
         const callbackName = `__jurnalCallback_${++apiRequestCounter}`;
@@ -1307,6 +1574,7 @@
           sembunyiLoading();
           tampilNotifikasi(pesan, "gagal");
           if (aksi === "ambilSemua") {
+            tampilkanErrorDiagram();
             tampilkanErrorTabel(pesan);
           }
           if (typeof onError === "function") {
@@ -1379,6 +1647,292 @@
         const elLewat = document.getElementById("statLewatTenggat");
         elLewat.textContent =
           lewatTenggat > 0 ? `${lewatTenggat} lewat tenggat` : "";
+      }
+
+      function filterDariDiagram(status) {
+        if (!status) return;
+        const selectStatus = document.getElementById("filterStatus");
+        selectStatus.value = selectStatus.value === status ? "" : status;
+        terapkanFilter();
+        const mainCard = document.querySelector("main.main-card");
+        if (mainCard) {
+          mainCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function sinkronLegendAktif() {
+        const statusAktif = document.getElementById("filterStatus").value;
+        document
+          .querySelectorAll(".chart-legend-item[data-status]")
+          .forEach((el) => {
+            el.classList.toggle(
+              "active",
+              Boolean(statusAktif) && el.dataset.status === statusAktif,
+            );
+          });
+      }
+
+      function renderDiagramLingkaran({
+        canvasId,
+        wrapId,
+        emptyId,
+        legendId,
+        items,
+        emptyHTML,
+        instanceLama,
+      }) {
+        const wrapEl = document.getElementById(wrapId);
+        const emptyEl = document.getElementById(emptyId);
+        const legendEl = document.getElementById(legendId);
+        const canvasEl = document.getElementById(canvasId);
+
+        const totalItem = items.reduce((sum, item) => sum + item.value, 0);
+
+        legendEl.innerHTML = items
+          .map((item) => {
+            const persen = formatPersen(item.value, totalItem);
+            const bisaKlik = Boolean(item.filterValue);
+            const attrKlik = bisaKlik
+              ? `class="chart-legend-item clickable" role="button" tabindex="0" data-status="${escapeHTML(item.filterValue)}" title="Klik untuk memfilter status ${escapeHTML(item.filterValue)}" onclick="filterDariDiagram(this.dataset.status)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterDariDiagram(this.dataset.status);}"`
+              : `class="chart-legend-item"`;
+
+            return `
+              <div ${attrKlik}>
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                  <span class="chart-legend-dot" style="background-color: ${escapeHTML(item.color)}"></span>
+                  <div class="min-w-0">
+                    <div class="fw-semibold text-dark text-truncate">${escapeHTML(item.label)}</div>
+                    ${
+                      item.sublabel
+                        ? `<div class="text-muted" style="font-size: 0.72rem; line-height: 1.25">${escapeHTML(item.sublabel)}</div>`
+                        : ""
+                    }
+                  </div>
+                </div>
+                <div class="text-end text-nowrap">
+                  <div class="fw-bold text-dark lh-sm">${item.value}</div>
+                  <div class="text-muted" style="font-size: 0.72rem">${persen}</div>
+                </div>
+              </div>`;
+          })
+          .join("");
+
+        sinkronLegendAktif();
+
+        if (instanceLama) {
+          instanceLama.destroy();
+        }
+
+        if (typeof Chart === "undefined") {
+          wrapEl.classList.add("d-none");
+          emptyEl.classList.remove("d-none");
+          emptyEl.innerHTML = `
+            <i class="bi bi-wifi-off fs-2 mb-2 opacity-50"></i>
+            <span>Library diagram belum termuat. Periksa koneksi internet.</span>`;
+          return null;
+        }
+
+        const itemAktif = items.filter((item) => item.value > 0);
+        if (totalItem === 0 || itemAktif.length === 0) {
+          wrapEl.classList.add("d-none");
+          emptyEl.classList.remove("d-none");
+          emptyEl.innerHTML = emptyHTML;
+          return null;
+        }
+
+        wrapEl.classList.remove("d-none");
+        emptyEl.classList.add("d-none");
+
+        return new Chart(canvasEl, {
+          type: "pie",
+          data: {
+            labels: itemAktif.map((i) => i.label),
+            datasets: [
+              {
+                data: itemAktif.map((i) => i.value),
+                backgroundColor: itemAktif.map((i) => i.color),
+                borderColor: "#ffffff",
+                borderWidth: itemAktif.length > 1 ? 2 : 0,
+                hoverOffset: itemAktif.length > 1 ? 8 : 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+              duration: 500,
+            },
+            plugins: {
+              legend: {
+                display: false,
+              },
+              tooltip: {
+                backgroundColor: "#0f172a",
+                padding: 10,
+                cornerRadius: 8,
+                callbacks: {
+                  label: (ctx) => {
+                    const nilai = ctx.raw || 0;
+                    const jumlahTotal = ctx.dataset.data.reduce(
+                      (a, b) => a + b,
+                      0,
+                    );
+                    return ` ${ctx.label}: ${nilai} kegiatan (${formatPersen(nilai, jumlahTotal)})`;
+                  },
+                },
+              },
+            },
+            onClick: (_event, elements) => {
+              if (!elements.length) return;
+              const targetStatus = itemAktif[elements[0].index]?.filterValue;
+              if (targetStatus) {
+                filterDariDiagram(targetStatus);
+              }
+            },
+            onHover: (event, elements) => {
+              const target = event.native?.target;
+              if (!target) return;
+              const bisaKlik =
+                elements.length > 0 &&
+                Boolean(itemAktif[elements[0].index]?.filterValue);
+              target.style.cursor = bisaKlik ? "pointer" : "default";
+            },
+          },
+          plugins: [pluginLabelPersenPie],
+        });
+      }
+
+      function perbaruiDiagram() {
+        const total = semuaData.length;
+        const selesai = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Selesai",
+        ).length;
+        const sedangDikerjakan = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Sedang Dikerjakan",
+        ).length;
+        const belumDimulai = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Belum Dimulai",
+        ).length;
+        const tertunda = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Tertunda",
+        ).length;
+        const belumLengkap = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Belum Lengkap",
+        ).length;
+
+        const belumSelesaiLainnya = Math.max(
+          0,
+          total - selesai - sedangDikerjakan,
+        );
+        const totalBelumSelesai = Math.max(0, total - selesai);
+        const statusLainnya = Math.max(
+          0,
+          total -
+            selesai -
+            sedangDikerjakan -
+            belumDimulai -
+            tertunda -
+            belumLengkap,
+        );
+
+        document.getElementById("badgeTotalUtama").textContent =
+          `Total: ${total}`;
+        document.getElementById("badgeTotalRincian").textContent =
+          `Total: ${totalBelumSelesai}`;
+
+        document.getElementById("catatanProgresUtama").innerHTML =
+          `<i class="bi bi-info-circle me-1"></i>"Belum Selesai" pada diagram tidak memasukkan <strong>Sedang Dikerjakan</strong> agar total tepat 100%. Total belum selesai keseluruhan: <strong>${totalBelumSelesai}</strong> kegiatan.`;
+
+        // Diagram 1: Selesai, Sedang Dikerjakan, Belum Selesai
+        const itemUtama = [
+          {
+            label: "Selesai",
+            value: selesai,
+            color: "#10b981",
+            filterValue: "Selesai",
+          },
+          {
+            label: "Sedang Dikerjakan",
+            value: sedangDikerjakan,
+            color: "#3b82f6",
+            filterValue: "Sedang Dikerjakan",
+          },
+          {
+            label: "Belum Selesai",
+            sublabel: "Di luar Sedang Dikerjakan",
+            value: belumSelesaiLainnya,
+            color: "#ef4444",
+            filterValue: null,
+          },
+        ];
+
+        chartProgresUtama = renderDiagramLingkaran({
+          canvasId: "canvasProgresUtama",
+          wrapId: "wrapProgresUtama",
+          emptyId: "emptyProgresUtama",
+          legendId: "legendProgresUtama",
+          items: itemUtama,
+          emptyHTML: `
+            <i class="bi bi-pie-chart fs-2 mb-2 opacity-50"></i>
+            <span>Belum ada data pekerjaan.</span>`,
+          instanceLama: chartProgresUtama,
+        });
+
+        // Diagram 2: Sedang Dikerjakan, Belum Dimulai, Tertunda, Belum Lengkap
+        const itemRincian = [
+          {
+            label: "Sedang Dikerjakan",
+            value: sedangDikerjakan,
+            color: "#3b82f6",
+            filterValue: "Sedang Dikerjakan",
+          },
+          {
+            label: "Belum Dimulai",
+            value: belumDimulai,
+            color: "#64748b",
+            filterValue: "Belum Dimulai",
+          },
+          {
+            label: "Tertunda",
+            value: tertunda,
+            color: "#ef4444",
+            filterValue: "Tertunda",
+          },
+          {
+            label: "Belum Lengkap",
+            value: belumLengkap,
+            color: "#d97706",
+            filterValue: "Belum Lengkap",
+          },
+        ];
+
+        if (statusLainnya > 0) {
+          itemRincian.push({
+            label: "Status Lainnya",
+            sublabel: "Kosong / di luar status standar",
+            value: statusLainnya,
+            color: "#8b5cf6",
+            filterValue: null,
+          });
+        }
+
+        const emptyRincianHTML =
+          total > 0 && totalBelumSelesai === 0
+            ? `<i class="bi bi-check-circle-fill text-success fs-2 mb-2"></i>
+               <span class="fw-semibold text-success">Semua pekerjaan sudah selesai!</span>`
+            : `<i class="bi bi-pie-chart fs-2 mb-2 opacity-50"></i>
+               <span>Belum ada data pekerjaan.</span>`;
+
+        chartRincianStatus = renderDiagramLingkaran({
+          canvasId: "canvasRincianStatus",
+          wrapId: "wrapRincianStatus",
+          emptyId: "emptyRincianStatus",
+          legendId: "legendRincianStatus",
+          items: itemRincian,
+          emptyHTML: emptyRincianHTML,
+          instanceLama: chartRincianStatus,
+        });
       }
 
       function cekJenisLainnya() {
@@ -1696,6 +2250,7 @@
             semuaData = [];
             dataTerakhirTampil = [];
             perbaruiStatistik();
+            tampilkanErrorDiagram();
             tampilkanErrorTabel(pesanError);
             tampilNotifikasi(pesanError, "gagal");
             return;
@@ -1703,6 +2258,7 @@
 
           semuaData = data;
           perbaruiStatistik();
+          perbaruiDiagram();
           terapkanFilter();
 
           const waktu = new Date().toLocaleTimeString("id-ID", {
@@ -1755,6 +2311,7 @@
         document.getElementById("infoJumlahData").textContent =
           `Menampilkan ${dataTampil.length} dari ${semuaData.length} data`;
 
+        sinkronLegendAktif();
         tampilkanData(dataTampil);
       }
 
