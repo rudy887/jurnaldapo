@@ -23,6 +23,9 @@
       rel="stylesheet"
     />
 
+    <!-- Chart.js untuk Diagram Lingkaran -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <!-- jsPDF & AutoTable untuk Export PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
@@ -49,6 +52,10 @@
         background-color: var(--surface-bg);
         color: var(--text-main);
         min-height: 100vh;
+      }
+
+      .min-w-0 {
+        min-width: 0;
       }
 
       /* Hero Header */
@@ -82,6 +89,7 @@
         height: 54px;
         border-radius: 1rem;
         background: rgba(255, 255, 255, 0.16);
+        -webkit-backdrop-filter: blur(6px);
         backdrop-filter: blur(6px);
         display: inline-flex;
         align-items: center;
@@ -89,6 +97,27 @@
         font-size: 1.5rem;
         color: #fff;
         flex-shrink: 0;
+      }
+
+      .hero-title {
+        font-size: 1.35rem;
+        line-height: 1.25;
+      }
+
+      .hero-actions {
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .hero-title {
+          font-size: 1.65rem;
+        }
+      }
+
+      @media (min-width: 992px) {
+        .hero-actions {
+          width: auto;
+        }
       }
 
       /* Kartu Statistik */
@@ -115,6 +144,93 @@
         justify-content: center;
         font-size: 1.2rem;
         flex-shrink: 0;
+      }
+
+      /* Kartu Diagram Lingkaran */
+      .chart-card {
+        border: 1px solid var(--border-soft);
+        border-radius: 1.25rem;
+        box-shadow: 0 6px 24px -10px rgba(15, 23, 42, 0.06);
+        background: #ffffff;
+        height: 100%;
+      }
+
+      .chart-canvas-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 220px;
+        height: 220px;
+        margin: 0 auto;
+      }
+
+      .chart-empty {
+        height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: var(--text-muted);
+        background-color: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 1rem;
+        padding: 1rem;
+        font-size: 0.85rem;
+      }
+
+      .chart-legend-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+
+      .chart-legend-item {
+        appearance: none;
+        font-family: inherit;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.55rem 0.75rem;
+        border-radius: 0.75rem;
+        background-color: #f8fafc;
+        border: 1px solid var(--border-soft);
+        font-size: 0.85rem;
+        transition: all 0.15s ease;
+      }
+
+      .chart-legend-item.clickable {
+        cursor: pointer;
+      }
+
+      .chart-legend-item.clickable:hover {
+        background-color: #eff6ff;
+        border-color: #bfdbfe;
+        transform: translateX(2px);
+      }
+
+      .chart-legend-item.clickable:focus-visible {
+        outline: 2px solid var(--brand-accent);
+        outline-offset: 2px;
+      }
+
+      .chart-legend-item.active {
+        background-color: #dbeafe;
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+      }
+
+      .chart-legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .chart-note {
+        font-size: 0.775rem;
+        line-height: 1.45;
       }
 
       /* Kartu Utama & Tabel */
@@ -177,6 +293,7 @@
       .detail-snippet {
         display: -webkit-box;
         -webkit-line-clamp: 2;
+        line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
         color: var(--text-muted);
@@ -303,6 +420,7 @@
         position: fixed;
         inset: 0;
         background: rgba(15, 23, 42, 0.45);
+        -webkit-backdrop-filter: blur(3px);
         backdrop-filter: blur(3px);
         display: flex;
         align-items: center;
@@ -352,6 +470,10 @@
         .kolom-pekerjaan {
           min-width: 220px;
         }
+        .chart-canvas-wrap,
+        .chart-empty {
+          height: 200px;
+        }
       }
     </style>
   </head>
@@ -395,7 +517,7 @@
 
     <div class="container-xl py-3 py-md-4">
       <!-- Hero Header -->
-      <header class="hero-banner p-4 p-md-4 text-white mb-4">
+      <header class="hero-banner p-4 text-white mb-4">
         <div
           class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3 position-relative"
           style="z-index: 1"
@@ -406,13 +528,7 @@
             </div>
             <div>
               <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
-                <h1 class="h4 h3-md fw-bold mb-0">Jurnal Operator Dapodik</h1>
-                <span
-                  class="badge rounded-pill bg-white bg-opacity-25 text-white fw-medium px-2 py-1"
-                  style="font-size: 0.7rem"
-                >
-                  <i class="bi bi-globe2 me-1"></i>Tampilan Publik
-                </span>
+                <h1 class="hero-title fw-bold mb-0">Jurnal Operator Dapodik</h1>
               </div>
               <p class="mb-0 text-white-50 small">
                 Pantauan progres pekerjaan, prioritas, dan pelaporan operator
@@ -422,7 +538,7 @@
           </div>
 
           <div
-            class="d-flex flex-wrap gap-2 w-100 w-lg-auto justify-content-lg-end"
+            class="hero-actions d-flex flex-wrap gap-2 justify-content-lg-end"
           >
             <button
               type="button"
@@ -508,12 +624,117 @@
         </div>
       </section>
 
+      <!-- Bagian Diagram Lingkaran Progres -->
+      <section class="row g-3 mb-4" aria-label="Diagram Progres Pekerjaan">
+        <!-- Diagram 1: Selesai, Sedang Dikerjakan, Belum Selesai -->
+        <div class="col-12 col-lg-6">
+          <div class="chart-card p-3 p-md-4 d-flex flex-column">
+            <div
+              class="d-flex justify-content-between align-items-start gap-2 mb-3"
+            >
+              <div>
+                <h2 class="h6 fw-bold text-dark mb-1">
+                  <i class="bi bi-pie-chart-fill text-primary me-1"></i>
+                  Progres Pekerjaan Utama
+                </h2>
+                <p class="text-muted small mb-0">
+                  Perbandingan selesai, sedang dikerjakan, dan sisa belum
+                  selesai.
+                </p>
+              </div>
+              <span
+                class="badge rounded-pill bg-primary-subtle text-primary fw-semibold px-3 py-2 text-nowrap"
+                id="badgeTotalUtama"
+              >
+                Total: 0
+              </span>
+            </div>
+
+            <div class="row g-3 align-items-center my-auto">
+              <div class="col-12 col-sm-5">
+                <div class="chart-canvas-wrap d-none" id="wrapProgresUtama">
+                  <canvas id="canvasProgresUtama"></canvas>
+                </div>
+                <div class="chart-empty" id="emptyProgresUtama">
+                  <div
+                    class="spinner-border spinner-border-sm text-primary mb-2"
+                    role="status"
+                  ></div>
+                  <span>Memuat diagram...</span>
+                </div>
+              </div>
+              <div class="col-12 col-sm-7">
+                <div class="chart-legend-list" id="legendProgresUtama"></div>
+              </div>
+            </div>
+
+            <div
+              class="chart-note mt-3 pt-2 border-top text-muted"
+              id="catatanProgresUtama"
+            >
+              <i class="bi bi-info-circle me-1"></i>
+              "Belum Selesai" pada diagram menghitung sisa di luar Selesai &amp;
+              Sedang Dikerjakan agar total tepat 100%.
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagram 2: Sedang Dikerjakan, Belum Dimulai, Tertunda, Belum Lengkap -->
+        <div class="col-12 col-lg-6">
+          <div class="chart-card p-3 p-md-4 d-flex flex-column">
+            <div
+              class="d-flex justify-content-between align-items-start gap-2 mb-3"
+            >
+              <div>
+                <h2 class="h6 fw-bold text-dark mb-1">
+                  <i class="bi bi-pie-chart text-warning me-1"></i>
+                  Rincian Status Belum Selesai
+                </h2>
+                <p class="text-muted small mb-0">
+                  Distribusi pekerjaan yang sedang berjalan atau belum tuntas.
+                </p>
+              </div>
+              <span
+                class="badge rounded-pill bg-danger-subtle text-danger fw-semibold px-3 py-2 text-nowrap"
+                id="badgeTotalRincian"
+              >
+                Total: 0
+              </span>
+            </div>
+
+            <div class="row g-3 align-items-center my-auto">
+              <div class="col-12 col-sm-5">
+                <div class="chart-canvas-wrap d-none" id="wrapRincianStatus">
+                  <canvas id="canvasRincianStatus"></canvas>
+                </div>
+                <div class="chart-empty" id="emptyRincianStatus">
+                  <div
+                    class="spinner-border spinner-border-sm text-primary mb-2"
+                    role="status"
+                  ></div>
+                  <span>Memuat diagram...</span>
+                </div>
+              </div>
+              <div class="col-12 col-sm-7">
+                <div class="chart-legend-list" id="legendRincianStatus"></div>
+              </div>
+            </div>
+
+            <div class="chart-note mt-3 pt-2 border-top text-muted">
+              <i class="bi bi-hand-index me-1"></i>
+              Klik irisan diagram atau label status untuk memfilter tabel di
+              bawah.
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Kartu Tabel Utama -->
       <main class="main-card">
         <!-- Toolbar Pencarian & Filter -->
         <div class="p-3 p-md-4 border-bottom bg-white">
           <div class="row g-2 align-items-center">
-            <div class="col-12 col-md-5 col-lg-4">
+            <div class="col-12 col-md-4 col-lg-4">
               <div class="input-group">
                 <span class="input-group-text bg-light border-end-0 text-muted">
                   <i class="bi bi-search"></i>
@@ -528,7 +749,7 @@
               </div>
             </div>
 
-            <div class="col-6 col-md-3 col-lg-2">
+            <div class="col-6 col-md-4 col-lg-2">
               <select
                 id="filterUrgensi"
                 onchange="terapkanFilter()"
@@ -536,15 +757,15 @@
                 aria-label="Filter Urgensi"
               >
                 <option value="">Semua Urgensi</option>
-                <option>Prioritas</option>
-                <option>Biasa</option>
-                <option>Berkala</option>
-                <option>Bulanan</option>
-                <option>Tahunan</option>
+                <option value="Prioritas">Prioritas</option>
+                <option value="Biasa">Biasa</option>
+                <option value="Berkala">Berkala</option>
+                <option value="Bulanan">Bulanan</option>
+                <option value="Tahunan">Tahunan</option>
               </select>
             </div>
 
-            <div class="col-6 col-md-3 col-lg-3">
+            <div class="col-6 col-md-4 col-lg-3">
               <select
                 id="filterStatus"
                 onchange="terapkanFilter()"
@@ -552,32 +773,27 @@
                 aria-label="Filter Status"
               >
                 <option value="">Semua Status</option>
-                <option>Belum Dimulai</option>
-                <option>Sedang Dikerjakan</option>
-                <option>Tertunda</option>
-                <option>Selesai</option>
-                <option>Belum Lengkap</option>
+                <option value="Belum Dimulai">Belum Dimulai</option>
+                <option value="Sedang Dikerjakan">Sedang Dikerjakan</option>
+                <option value="Tertunda">Tertunda</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Belum Lengkap">Belum Lengkap</option>
               </select>
             </div>
 
             <div
-              class="col-12 col-md-1 col-lg-3 d-flex align-items-center justify-content-between justify-content-lg-end gap-2 mt-2 mt-md-0"
+              class="col-12 col-lg-3 d-flex align-items-center justify-content-between justify-content-lg-end gap-2 mt-2 mt-lg-0"
             >
-              <span
-                class="text-muted small d-md-none d-lg-inline"
-                id="infoJumlahData"
-              >
-                0 data
-              </span>
+              <span class="text-muted small" id="infoJumlahData">0 data</span>
               <button
                 type="button"
                 id="btnResetFilter"
                 onclick="resetFilter()"
-                class="btn btn-outline-secondary btn-sm rounded-3 d-none d-inline-flex align-items-center gap-1"
+                class="btn btn-outline-secondary btn-sm rounded-3 d-none align-items-center gap-1"
                 title="Reset Filter"
               >
                 <i class="bi bi-x-circle"></i>
-                <span class="d-md-none d-xl-inline">Reset</span>
+                <span>Reset</span>
               </button>
             </div>
           </div>
@@ -720,6 +936,9 @@
       let dataTerakhirTampil = [];
       let kolomUrut = "tanggalCatat";
       let arahUrut = "desc";
+      let chartProgresUtama = null;
+      let chartRincianStatus = null;
+      let apiRequestCounter = 0;
 
       const DAFTAR_URGENSI = [
         "Prioritas",
@@ -736,6 +955,67 @@
         "Belum Lengkap",
       ];
 
+      // Plugin ringan untuk menampilkan persentase di atas irisan diagram lingkaran
+      const pluginLabelPersenPie = {
+        id: "labelPersenPie",
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const dataset = chart.data?.datasets?.[0];
+          const meta = chart.getDatasetMeta(0);
+          if (!dataset || !meta || !meta.data || !meta.data.length) return;
+
+          const total = dataset.data.reduce((sum, val) => sum + (val || 0), 0);
+          if (!total) return;
+
+          ctx.save();
+          ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffffff";
+
+          meta.data.forEach((arc, index) => {
+            if (
+              !arc ||
+              !Number.isFinite(arc.outerRadius) ||
+              arc.outerRadius <= 0
+            ) {
+              return;
+            }
+            const nilai = dataset.data[index] || 0;
+            const persen = (nilai / total) * 100;
+            if (persen < 6) return;
+
+            const pos =
+              meta.data.length === 1
+                ? { x: arc.x, y: arc.y }
+                : arc.tooltipPosition();
+            if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) {
+              return;
+            }
+            const teks =
+              meta.data.length === 1 ? "100%" : `${Math.round(persen)}%`;
+            ctx.fillText(teks, pos.x, pos.y);
+          });
+
+          ctx.restore();
+        },
+      };
+
+      function normalisasiStatus(status) {
+        const bersih = String(status ?? "").trim();
+        if (!bersih) return "";
+        const cocok = DAFTAR_STATUS.find(
+          (s) => s.toLowerCase() === bersih.toLowerCase(),
+        );
+        return cocok || bersih;
+      }
+
+      function formatPersen(nilai, total) {
+        if (!total) return "0%";
+        const pct = (nilai / total) * 100;
+        return `${Number.isInteger(pct) ? pct : pct.toFixed(1).replace(".", ",")}%`;
+      }
+
       function escapeHTML(teks) {
         return String(teks ?? "")
           .replace(/&/g, "&amp;")
@@ -746,14 +1026,23 @@
       }
 
       function tampilLoading() {
-        document.getElementById("loadingOverlay").classList.add("aktif");
+        const overlay = document.getElementById("loadingOverlay");
+        overlay.classList.add("aktif");
+        overlay.setAttribute("aria-hidden", "false");
       }
 
       function sembunyiLoading() {
-        document.getElementById("loadingOverlay").classList.remove("aktif");
+        const overlay = document.getElementById("loadingOverlay");
+        overlay.classList.remove("aktif");
+        overlay.setAttribute("aria-hidden", "true");
       }
 
       function tampilNotifikasi(teks, jenis = "info") {
+        if (typeof bootstrap === "undefined" || !bootstrap.Toast) {
+          console.log(`[${jenis}] ${teks}`);
+          return;
+        }
+
         const toastEl = document.getElementById("toastNotifikasi");
         const isiEl = document.getElementById("toastIsi");
 
@@ -792,9 +1081,12 @@
         if (!tanggalInput) return "";
         try {
           const teks = String(tanggalInput).trim();
-          const bagian = teks.split("/");
-          if (bagian.length === 3) {
-            return `${bagian[2]}-${bagian[1].padStart(2, "0")}-${bagian[0].padStart(2, "0")}`;
+          const cocokSlash = teks.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          if (cocokSlash) {
+            return `${cocokSlash[3]}-${cocokSlash[2].padStart(2, "0")}-${cocokSlash[1].padStart(2, "0")}`;
+          }
+          if (/^\d{4}-\d{2}-\d{2}$/.test(teks)) {
+            return teks;
           }
           const tgl = new Date(teks);
           if (!isNaN(tgl.getTime())) {
@@ -835,51 +1127,111 @@
 
       function isLewatTenggat(item) {
         const tglBatas = perbaikiTanggal(item.batasWaktu);
-        if (!tglBatas) return false;
+        if (!tglBatas || !/^\d{4}-\d{2}-\d{2}$/.test(tglBatas)) return false;
+        const status = normalisasiStatus(item.statusProses);
         return (
           tglBatas < hariIniWITA() &&
-          item.statusProses !== "Selesai" &&
-          item.statusProses !== "Belum Lengkap"
+          status !== "Selesai" &&
+          status !== "Belum Lengkap"
         );
       }
 
       function classUrgensi(urgensi) {
-        return DAFTAR_URGENSI.includes(urgensi)
-          ? `urgensi-${urgensi}`
+        const bersih = String(urgensi ?? "").trim();
+        return DAFTAR_URGENSI.includes(bersih)
+          ? `urgensi-${bersih}`
           : "badge-default";
       }
 
       function classStatus(status) {
-        if (!DAFTAR_STATUS.includes(status)) return "badge-default";
-        return `status-${status.replace(/ /g, "-")}`;
+        const norm = normalisasiStatus(status);
+        if (!DAFTAR_STATUS.includes(norm)) return "badge-default";
+        return `status-${norm.replace(/ /g, "-")}`;
+      }
+
+      function tampilkanErrorDiagram(pesan = "Gagal memuat data diagram.") {
+        [
+          ["wrapProgresUtama", "emptyProgresUtama", "legendProgresUtama"],
+          ["wrapRincianStatus", "emptyRincianStatus", "legendRincianStatus"],
+        ].forEach(([wrapId, emptyId, legendId]) => {
+          document.getElementById(wrapId).classList.add("d-none");
+          document.getElementById(legendId).innerHTML = "";
+          const emptyEl = document.getElementById(emptyId);
+          emptyEl.classList.remove("d-none");
+          emptyEl.innerHTML = `
+            <i class="bi bi-wifi-off fs-2 mb-2 text-danger opacity-75"></i>
+            <span class="text-danger">${escapeHTML(pesan)}</span>`;
+        });
       }
 
       function panggilAPI(aksi, data = {}, callback) {
         tampilLoading();
-        window.prosesHasilAPI = callback;
+        const callbackName = `__jurnalCallback_${++apiRequestCounter}`;
+        let sudahMenerimaRespon = false;
+        let sudahSelesai = false;
 
-        const params = new URLSearchParams({
-          aksi,
-          ...data,
-          callback: "prosesHasilAPI",
-        });
         const script = document.createElement("script");
-        script.src = `${GS_URL}?${params.toString()}`;
-        script.onload = () => {
+        let timer = null;
+
+        const bersihkan = () => {
+          if (timer !== null) {
+            clearTimeout(timer);
+            timer = null;
+          }
           if (script.parentNode) script.parentNode.removeChild(script);
-          sembunyiLoading();
+          delete window[callbackName];
         };
-        script.onerror = () => {
-          if (script.parentNode) script.parentNode.removeChild(script);
+
+        const tanganiGagal = (pesan) => {
+          if (sudahSelesai) return;
+          sudahSelesai = true;
+          bersihkan();
           sembunyiLoading();
-          tampilNotifikasi("Gagal terhubung ke server!", "gagal");
+          tampilNotifikasi(pesan, "gagal");
+          tampilkanErrorDiagram(pesan);
           document.getElementById("tabelData").innerHTML = `
             <tr>
               <td colspan="6" class="text-center py-5 text-danger">
                 <i class="bi bi-wifi-off fs-3 d-block mb-2"></i>
-                Gagal memuat data dari server. Silakan klik <strong>Muat Ulang</strong>.
+                ${escapeHTML(pesan)} Silakan klik <strong>Muat Ulang</strong>.
               </td>
             </tr>`;
+        };
+
+        timer = setTimeout(() => {
+          tanganiGagal("Waktu koneksi ke server habis (timeout).");
+        }, 20000);
+
+        window[callbackName] = (hasil) => {
+          if (sudahSelesai) return;
+          sudahMenerimaRespon = true;
+          sudahSelesai = true;
+          bersihkan();
+          sembunyiLoading();
+          try {
+            callback(hasil);
+          } catch (err) {
+            console.error("Kesalahan saat memproses data API:", err);
+            tampilNotifikasi("Terjadi kesalahan saat memproses data.", "gagal");
+          }
+        };
+
+        const params = new URLSearchParams({
+          aksi,
+          ...data,
+          callback: callbackName,
+        });
+        script.src = `${GS_URL}?${params.toString()}`;
+        script.async = true;
+        script.onload = () => {
+          if (!sudahMenerimaRespon) {
+            tanganiGagal(
+              "Respon server tidak valid. Pastikan Web App Google Apps Script mengembalikan JSONP dan aksesnya publik.",
+            );
+          }
+        };
+        script.onerror = () => {
+          tanganiGagal("Gagal terhubung ke server!");
         };
         document.body.appendChild(script);
       }
@@ -887,10 +1239,10 @@
       function perbaruiStatistik() {
         const total = semuaData.length;
         const selesai = semuaData.filter(
-          (i) => i.statusProses === "Selesai",
+          (i) => normalisasiStatus(i.statusProses) === "Selesai",
         ).length;
         const proses = semuaData.filter(
-          (i) => i.statusProses === "Sedang Dikerjakan",
+          (i) => normalisasiStatus(i.statusProses) === "Sedang Dikerjakan",
         ).length;
         const belumSelesai = total - selesai;
         const lewatTenggat = semuaData.filter(isLewatTenggat).length;
@@ -903,11 +1255,313 @@
         document.getElementById("statBelumSelesai").textContent = belumSelesai;
 
         const elLewat = document.getElementById("statLewatTenggat");
-        if (lewatTenggat > 0) {
-          elLewat.textContent = `${lewatTenggat} lewat tenggat`;
-        } else {
-          elLewat.textContent = "";
+        elLewat.textContent =
+          lewatTenggat > 0 ? `${lewatTenggat} lewat tenggat` : "";
+      }
+
+      function filterDariDiagram(status) {
+        if (!status) return;
+        const selectStatus = document.getElementById("filterStatus");
+        selectStatus.value = selectStatus.value === status ? "" : status;
+        terapkanFilter();
+        const mainCard = document.querySelector("main.main-card");
+        if (mainCard) {
+          mainCard.scrollIntoView({ behavior: "smooth", block: "start" });
         }
+      }
+
+      function sinkronLegendAktif() {
+        const statusAktif = document.getElementById("filterStatus").value;
+        document
+          .querySelectorAll(".chart-legend-item[data-status]")
+          .forEach((el) => {
+            el.classList.toggle(
+              "active",
+              Boolean(statusAktif) && el.dataset.status === statusAktif,
+            );
+          });
+      }
+
+      function renderDiagramLingkaran({
+        canvasId,
+        wrapId,
+        emptyId,
+        legendId,
+        items,
+        emptyHTML,
+        instanceLama,
+      }) {
+        const wrapEl = document.getElementById(wrapId);
+        const emptyEl = document.getElementById(emptyId);
+        const legendEl = document.getElementById(legendId);
+        const canvasEl = document.getElementById(canvasId);
+
+        const totalItem = items.reduce((sum, item) => sum + item.value, 0);
+
+        legendEl.innerHTML = items
+          .map((item) => {
+            const persen = formatPersen(item.value, totalItem);
+            const isiItem = `
+              <div class="d-flex align-items-center gap-2 min-w-0">
+                <span class="chart-legend-dot" style="background-color: ${escapeHTML(item.color)}"></span>
+                <div class="min-w-0">
+                  <div class="fw-semibold text-dark text-truncate">${escapeHTML(item.label)}</div>
+                  ${
+                    item.sublabel
+                      ? `<div class="text-muted" style="font-size: 0.72rem; line-height: 1.25">${escapeHTML(item.sublabel)}</div>`
+                      : ""
+                  }
+                </div>
+              </div>
+              <div class="text-end text-nowrap">
+                <div class="fw-bold text-dark lh-sm">${item.value}</div>
+                <div class="text-muted" style="font-size: 0.72rem">${persen}</div>
+              </div>`;
+
+            if (item.filterValue) {
+              return `
+                <button
+                  type="button"
+                  class="chart-legend-item clickable w-100"
+                  data-status="${escapeHTML(item.filterValue)}"
+                  title="Klik untuk memfilter status ${escapeHTML(item.filterValue)}"
+                  onclick="filterDariDiagram(this.dataset.status)"
+                >
+                  ${isiItem}
+                </button>`;
+            }
+
+            return `<div class="chart-legend-item">${isiItem}</div>`;
+          })
+          .join("");
+
+        sinkronLegendAktif();
+
+        if (instanceLama) {
+          instanceLama.destroy();
+        }
+
+        if (typeof Chart === "undefined") {
+          wrapEl.classList.add("d-none");
+          emptyEl.classList.remove("d-none");
+          emptyEl.innerHTML = `
+            <i class="bi bi-wifi-off fs-2 mb-2 opacity-50"></i>
+            <span>Library diagram belum termuat. Periksa koneksi internet.</span>`;
+          return null;
+        }
+
+        const itemAktif = items.filter((item) => item.value > 0);
+        if (totalItem === 0 || itemAktif.length === 0) {
+          wrapEl.classList.add("d-none");
+          emptyEl.classList.remove("d-none");
+          emptyEl.innerHTML = emptyHTML;
+          return null;
+        }
+
+        wrapEl.classList.remove("d-none");
+        emptyEl.classList.add("d-none");
+
+        try {
+          return new Chart(canvasEl, {
+            type: "pie",
+            data: {
+              labels: itemAktif.map((i) => i.label),
+              datasets: [
+                {
+                  data: itemAktif.map((i) => i.value),
+                  backgroundColor: itemAktif.map((i) => i.color),
+                  borderColor: "#ffffff",
+                  borderWidth: itemAktif.length > 1 ? 2 : 0,
+                  hoverOffset: itemAktif.length > 1 ? 8 : 0,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: {
+                duration: 500,
+              },
+              plugins: {
+                legend: {
+                  display: false,
+                },
+                tooltip: {
+                  backgroundColor: "#0f172a",
+                  padding: 10,
+                  cornerRadius: 8,
+                  callbacks: {
+                    label: (ctx) => {
+                      const nilai = ctx.raw || 0;
+                      const jumlahTotal = ctx.dataset.data.reduce(
+                        (a, b) => a + b,
+                        0,
+                      );
+                      return ` ${ctx.label}: ${nilai} kegiatan (${formatPersen(nilai, jumlahTotal)})`;
+                    },
+                  },
+                },
+              },
+              onClick: (_event, elements) => {
+                if (!elements || !elements.length) return;
+                const targetStatus = itemAktif[elements[0].index]?.filterValue;
+                if (targetStatus) {
+                  filterDariDiagram(targetStatus);
+                }
+              },
+              onHover: (event, elements) => {
+                const target = event?.native?.target;
+                if (!target) return;
+                const bisaKlik =
+                  Array.isArray(elements) &&
+                  elements.length > 0 &&
+                  Boolean(itemAktif[elements[0].index]?.filterValue);
+                target.style.cursor = bisaKlik ? "pointer" : "default";
+              },
+            },
+            plugins: [pluginLabelPersenPie],
+          });
+        } catch (err) {
+          console.error("Gagal merender diagram:", err);
+          wrapEl.classList.add("d-none");
+          emptyEl.classList.remove("d-none");
+          emptyEl.innerHTML = `
+            <i class="bi bi-exclamation-triangle fs-2 mb-2 text-warning"></i>
+            <span>Gagal menampilkan diagram.</span>`;
+          return null;
+        }
+      }
+
+      function perbaruiDiagram() {
+        const total = semuaData.length;
+        const selesai = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Selesai",
+        ).length;
+        const sedangDikerjakan = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Sedang Dikerjakan",
+        ).length;
+        const belumDimulai = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Belum Dimulai",
+        ).length;
+        const tertunda = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Tertunda",
+        ).length;
+        const belumLengkap = semuaData.filter(
+          (i) => normalisasiStatus(i.statusProses) === "Belum Lengkap",
+        ).length;
+
+        const belumSelesaiLainnya = Math.max(
+          0,
+          total - selesai - sedangDikerjakan,
+        );
+        const totalBelumSelesai = Math.max(0, total - selesai);
+        const statusLainnya = Math.max(
+          0,
+          total -
+            selesai -
+            sedangDikerjakan -
+            belumDimulai -
+            tertunda -
+            belumLengkap,
+        );
+
+        document.getElementById("badgeTotalUtama").textContent =
+          `Total: ${total}`;
+        document.getElementById("badgeTotalRincian").textContent =
+          `Total: ${totalBelumSelesai}`;
+
+        document.getElementById("catatanProgresUtama").innerHTML =
+          `<i class="bi bi-info-circle me-1"></i>"Belum Selesai" pada diagram tidak memasukkan <strong>Sedang Dikerjakan</strong> agar total tepat 100%. Total belum selesai keseluruhan: <strong>${totalBelumSelesai}</strong> kegiatan.`;
+
+        // Diagram 1: Selesai, Sedang Dikerjakan, Belum Selesai
+        const itemUtama = [
+          {
+            label: "Selesai",
+            value: selesai,
+            color: "#10b981",
+            filterValue: "Selesai",
+          },
+          {
+            label: "Sedang Dikerjakan",
+            value: sedangDikerjakan,
+            color: "#3b82f6",
+            filterValue: "Sedang Dikerjakan",
+          },
+          {
+            label: "Belum Selesai",
+            sublabel: "Di luar Sedang Dikerjakan",
+            value: belumSelesaiLainnya,
+            color: "#ef4444",
+            filterValue: null,
+          },
+        ];
+
+        chartProgresUtama = renderDiagramLingkaran({
+          canvasId: "canvasProgresUtama",
+          wrapId: "wrapProgresUtama",
+          emptyId: "emptyProgresUtama",
+          legendId: "legendProgresUtama",
+          items: itemUtama,
+          emptyHTML: `
+            <i class="bi bi-pie-chart fs-2 mb-2 opacity-50"></i>
+            <span>Belum ada data pekerjaan.</span>`,
+          instanceLama: chartProgresUtama,
+        });
+
+        // Diagram 2: Sedang Dikerjakan, Belum Dimulai, Tertunda, Belum Lengkap
+        const itemRincian = [
+          {
+            label: "Sedang Dikerjakan",
+            value: sedangDikerjakan,
+            color: "#3b82f6",
+            filterValue: "Sedang Dikerjakan",
+          },
+          {
+            label: "Belum Dimulai",
+            value: belumDimulai,
+            color: "#64748b",
+            filterValue: "Belum Dimulai",
+          },
+          {
+            label: "Tertunda",
+            value: tertunda,
+            color: "#ef4444",
+            filterValue: "Tertunda",
+          },
+          {
+            label: "Belum Lengkap",
+            value: belumLengkap,
+            color: "#d97706",
+            filterValue: "Belum Lengkap",
+          },
+        ];
+
+        if (statusLainnya > 0) {
+          itemRincian.push({
+            label: "Status Lainnya",
+            sublabel: "Kosong / di luar status standar",
+            value: statusLainnya,
+            color: "#8b5cf6",
+            filterValue: null,
+          });
+        }
+
+        const emptyRincianHTML =
+          total > 0 && totalBelumSelesai === 0
+            ? `<i class="bi bi-check-circle-fill text-success fs-2 mb-2"></i>
+               <span class="fw-semibold text-success">Semua pekerjaan sudah selesai!</span>`
+            : `<i class="bi bi-pie-chart fs-2 mb-2 opacity-50"></i>
+               <span>Belum ada data pekerjaan.</span>`;
+
+        chartRincianStatus = renderDiagramLingkaran({
+          canvasId: "canvasRincianStatus",
+          wrapId: "wrapRincianStatus",
+          emptyId: "emptyRincianStatus",
+          legendId: "legendRincianStatus",
+          items: itemRincian,
+          emptyHTML: emptyRincianHTML,
+          instanceLama: chartRincianStatus,
+        });
       }
 
       function bukaDetail(index) {
@@ -917,6 +1571,7 @@
         const tglCatat = formatTanggalCantik(item.tanggalCatat);
         const tglBatas = formatTanggalCantik(item.batasWaktu);
         const lewat = isLewatTenggat(item);
+        const statusTampil = normalisasiStatus(item.statusProses);
 
         document.getElementById("modalDetailLabel").textContent =
           item.jenisPekerjaan || "Tanpa Judul";
@@ -952,7 +1607,7 @@
             <div class="col-6 col-md-3">
               <div class="detail-box h-100">
                 <div class="text-muted small mb-1">Status Proses</div>
-                <span class="pill-badge ${classStatus(item.statusProses)}">${escapeHTML(item.statusProses || "-")}</span>
+                <span class="pill-badge ${classStatus(statusTampil)}">${escapeHTML(statusTampil || "-")}</span>
               </div>
             </div>
           </div>
@@ -969,16 +1624,38 @@
         `;
 
         document.getElementById("isiDetail").innerHTML = isi;
-        const modal = bootstrap.Modal.getOrCreateInstance(
-          document.getElementById("modalDetail"),
-        );
-        modal.show();
+        if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+          const modal = bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("modalDetail"),
+          );
+          modal.show();
+        }
       }
 
       function muatData(manualRefresh = false) {
         panggilAPI("ambilSemua", {}, (data) => {
-          semuaData = Array.isArray(data) ? data : [];
+          if (!Array.isArray(data)) {
+            const pesanError =
+              data && (data.error || data.message)
+                ? String(data.error || data.message)
+                : "Format data dari server tidak sesuai.";
+            semuaData = [];
+            perbaruiStatistik();
+            tampilkanErrorDiagram(pesanError);
+            document.getElementById("tabelData").innerHTML = `
+              <tr>
+                <td colspan="6" class="text-center py-5 text-danger">
+                  <i class="bi bi-exclamation-octagon fs-3 d-block mb-2"></i>
+                  ${escapeHTML(pesanError)}
+                </td>
+              </tr>`;
+            tampilNotifikasi(pesanError, "gagal");
+            return;
+          }
+
+          semuaData = data;
           perbaruiStatistik();
+          perbaruiDiagram();
           terapkanFilter();
 
           const waktu = new Date().toLocaleTimeString("id-ID", {
@@ -1010,14 +1687,15 @@
         const filterStatus = document.getElementById("filterStatus").value;
 
         const adaFilter = Boolean(kataKunci || filterUrgensi || filterStatus);
-        document
-          .getElementById("btnResetFilter")
-          .classList.toggle("d-none", !adaFilter);
+        const btnReset = document.getElementById("btnResetFilter");
+        btnReset.classList.toggle("d-none", !adaFilter);
+        btnReset.classList.toggle("d-inline-flex", adaFilter);
 
         let dataTampil = semuaData.filter((item) => {
-          const cocokUrgensi = !filterUrgensi || item.urgensi === filterUrgensi;
-          const cocokStatus =
-            !filterStatus || item.statusProses === filterStatus;
+          const urgensiItem = String(item.urgensi ?? "").trim();
+          const statusItem = normalisasiStatus(item.statusProses);
+          const cocokUrgensi = !filterUrgensi || urgensiItem === filterUrgensi;
+          const cocokStatus = !filterStatus || statusItem === filterStatus;
           const teksGabung =
             `${item.jenisPekerjaan || ""} ${item.detailPekerjaan || ""} ${item.keterangan || ""}`.toLowerCase();
           const cocokCari = !kataKunci || teksGabung.includes(kataKunci);
@@ -1030,6 +1708,7 @@
         document.getElementById("infoJumlahData").textContent =
           `Menampilkan ${dataTampil.length} dari ${semuaData.length} data`;
 
+        sinkronLegendAktif();
         tampilkanData(dataTampil);
       }
 
@@ -1094,6 +1773,7 @@
             const tglTampil = formatTanggalCantik(item.tanggalCatat);
             const tglBatasTampil = formatTanggalCantik(item.batasWaktu);
             const lewat = isLewatTenggat(item);
+            const statusTampil = normalisasiStatus(item.statusProses);
 
             return `
               <tr>
@@ -1110,8 +1790,8 @@
                   </span>
                 </td>
                 <td>
-                  <span class="pill-badge ${classStatus(item.statusProses)}">
-                    ${escapeHTML(item.statusProses || "-")}
+                  <span class="pill-badge ${classStatus(statusTampil)}">
+                    ${escapeHTML(statusTampil || "-")}
                   </span>
                 </td>
                 <td class="text-nowrap">
@@ -1144,115 +1824,133 @@
           return;
         }
 
+        if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") {
+          tampilNotifikasi(
+            "Library PDF belum termuat. Periksa koneksi internet.",
+            "gagal",
+          );
+          return;
+        }
+
         tampilLoading();
         setTimeout(() => {
-          const { jsPDF } = window.jspdf;
-          const doc = new jsPDF({
-            orientation: "landscape",
-            unit: "mm",
-            format: "a4",
-          });
+          try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+              orientation: "landscape",
+              unit: "mm",
+              format: "a4",
+            });
 
-          const margin = { left: 10, right: 10, top: 35, bottom: 15 };
-          const lebarTabelTersedia =
-            doc.internal.pageSize.width - margin.left - margin.right;
+            if (typeof doc.autoTable !== "function") {
+              throw new Error("Plugin AutoTable tidak tersedia.");
+            }
 
-          doc.setFontSize(16);
-          doc.setFont("helvetica", "bold");
-          doc.text(
-            "JURNAL OPERATOR DAPODIK",
-            doc.internal.pageSize.width / 2,
-            15,
-            { align: "center" },
-          );
+            const margin = { left: 10, right: 10, top: 35, bottom: 15 };
+            const lebarTabelTersedia =
+              doc.internal.pageSize.width - margin.left - margin.right;
 
-          doc.setFontSize(9);
-          doc.setFont("helvetica", "normal");
-          const tglCetak = new Date().toLocaleDateString("id-ID", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-          });
-          doc.text(
-            `Dicetak: ${tglCetak} | Jumlah Data: ${semuaData.length}`,
-            margin.left,
-            25,
-          );
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text(
+              "JURNAL OPERATOR DAPODIK",
+              doc.internal.pageSize.width / 2,
+              15,
+              { align: "center" },
+            );
 
-          const headers = [
-            [
-              "Tanggal",
-              "Jenis Pekerjaan",
-              "Detail Pekerjaan",
-              "Urgensi",
-              "Status",
-              "Batas Waktu",
-              "Keterangan",
-            ],
-          ];
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "normal");
+            const tglCetak = new Date().toLocaleDateString("id-ID", {
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            doc.text(
+              `Dicetak: ${tglCetak} | Jumlah Data: ${semuaData.length}`,
+              margin.left,
+              25,
+            );
 
-          const body = semuaData.map((item) => [
-            formatTanggalTampilan(item.tanggalCatat) || "-",
-            item.jenisPekerjaan || "-",
-            item.detailPekerjaan || "-",
-            item.urgensi || "-",
-            item.statusProses || "-",
-            formatTanggalTampilan(item.batasWaktu) || "-",
-            item.keterangan || "Tidak ada keterangan",
-          ]);
+            const headers = [
+              [
+                "Tanggal",
+                "Jenis Pekerjaan",
+                "Detail Pekerjaan",
+                "Urgensi",
+                "Status",
+                "Batas Waktu",
+                "Keterangan",
+              ],
+            ];
 
-          doc.autoTable({
-            head: headers,
-            body: body,
-            startY: margin.top,
-            margin: margin,
-            tableWidth: "auto",
-            styles: {
-              fontSize: 8,
-              cellPadding: 3,
-              overflow: "linebreak",
-              valign: "top",
-              lineWidth: 0.15,
-              lineColor: [150, 150, 150],
-            },
-            columnStyles: {
-              0: { cellWidth: lebarTabelTersedia * 0.09 },
-              1: { cellWidth: lebarTabelTersedia * 0.12 },
-              2: { cellWidth: lebarTabelTersedia * 0.26 },
-              3: { cellWidth: lebarTabelTersedia * 0.11 },
-              4: { cellWidth: lebarTabelTersedia * 0.14 },
-              5: { cellWidth: lebarTabelTersedia * 0.09 },
-              6: { cellWidth: lebarTabelTersedia * 0.19 },
-            },
-            headStyles: {
-              fillColor: [15, 41, 87],
-              textColor: [255, 255, 255],
-              fontStyle: "bold",
-            },
-            alternateRowStyles: {
-              fillColor: [248, 250, 252],
-            },
-            didDrawPage: function () {
-              doc.setFontSize(8);
-              doc.text(
-                `Halaman ${doc.internal.getNumberOfPages()}`,
-                doc.internal.pageSize.width - margin.right,
-                doc.internal.pageSize.height - 10,
-                { align: "right" },
-              );
-            },
-          });
+            const body = semuaData.map((item) => [
+              formatTanggalTampilan(item.tanggalCatat) || "-",
+              item.jenisPekerjaan || "-",
+              item.detailPekerjaan || "-",
+              item.urgensi || "-",
+              normalisasiStatus(item.statusProses) || "-",
+              formatTanggalTampilan(item.batasWaktu) || "-",
+              item.keterangan || "Tidak ada keterangan",
+            ]);
 
-          const namaFile = `Jurnal_Dapodik_${hariIniWITA()}.pdf`;
-          doc.save(namaFile);
-          sembunyiLoading();
-          tampilNotifikasi("File PDF berhasil diunduh!", "sukses");
-        }, 400);
+            doc.autoTable({
+              head: headers,
+              body: body,
+              startY: margin.top,
+              margin: margin,
+              tableWidth: "auto",
+              styles: {
+                fontSize: 8,
+                cellPadding: 3,
+                overflow: "linebreak",
+                valign: "top",
+                lineWidth: 0.15,
+                lineColor: [150, 150, 150],
+              },
+              columnStyles: {
+                0: { cellWidth: lebarTabelTersedia * 0.09 },
+                1: { cellWidth: lebarTabelTersedia * 0.12 },
+                2: { cellWidth: lebarTabelTersedia * 0.26 },
+                3: { cellWidth: lebarTabelTersedia * 0.11 },
+                4: { cellWidth: lebarTabelTersedia * 0.14 },
+                5: { cellWidth: lebarTabelTersedia * 0.09 },
+                6: { cellWidth: lebarTabelTersedia * 0.19 },
+              },
+              headStyles: {
+                fillColor: [15, 41, 87],
+                textColor: [255, 255, 255],
+                fontStyle: "bold",
+              },
+              alternateRowStyles: {
+                fillColor: [248, 250, 252],
+              },
+              didDrawPage: function () {
+                doc.setFontSize(8);
+                doc.text(
+                  `Halaman ${doc.internal.getNumberOfPages()}`,
+                  doc.internal.pageSize.width - margin.right,
+                  doc.internal.pageSize.height - 10,
+                  { align: "right" },
+                );
+              },
+            });
+
+            const namaFile = `Jurnal_Dapodik_${hariIniWITA()}.pdf`;
+            doc.save(namaFile);
+            tampilNotifikasi("File PDF berhasil diunduh!", "sukses");
+          } catch (err) {
+            console.error("Gagal export PDF:", err);
+            tampilNotifikasi("Gagal membuat file PDF.", "gagal");
+          } finally {
+            sembunyiLoading();
+          }
+        }, 200);
       }
 
-      window.onload = () => muatData(false);
+      document.addEventListener("DOMContentLoaded", () => muatData(false));
     </script>
   </body>
 </html>
